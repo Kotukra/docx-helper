@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QBrush, QFont
-from PySide6.QtWidgets import QGraphicsObject, QGraphicsScene, QGraphicsView
+from PySide6.QtWidgets import QGraphicsItem, QGraphicsObject, QGraphicsScene, QGraphicsView
 
 
 CANVAS_WIDTH = 960.0
@@ -24,9 +24,9 @@ class LayoutCanvasItem(QGraphicsObject):
         self._start_size = (self._width, self._height)
         self.setPos(float(box[0]), float(box[1]))
         self.setFlags(
-            QGraphicsObject.ItemIsMovable
-            | QGraphicsObject.ItemIsSelectable
-            | QGraphicsObject.ItemSendsGeometryChanges
+            QGraphicsItem.ItemIsMovable
+            | QGraphicsItem.ItemIsSelectable
+            | QGraphicsItem.ItemSendsGeometryChanges
         )
         self.setZValue(2)
 
@@ -86,7 +86,7 @@ class LayoutCanvasItem(QGraphicsObject):
             self.geometryCommitted.emit(self.key, self.normalized_box())
 
     def itemChange(self, change, value):
-        if change == QGraphicsObject.ItemPositionChange and self.scene() is not None:
+        if change == QGraphicsItem.ItemPositionChange and self.scene() is not None:
             rect = self.scene().sceneRect()
             x = min(max(rect.left(), value.x()), rect.right() - self._width)
             y = min(max(rect.top(), value.y()), rect.bottom() - self._height)
@@ -159,7 +159,7 @@ class SlideCanvasView(QGraphicsView):
         }
         stored = slide.get("positions", {}) or {}
         for key, label in candidates:
-            normalized = stored.get(key, None)
+            normalized = stored.get(key)
             if normalized and len(normalized) == 4:
                 box = (
                     normalized[0] * CANVAS_WIDTH,
@@ -176,7 +176,7 @@ class SlideCanvasView(QGraphicsView):
         self.fitInView(self.canvas_scene.sceneRect(), Qt.KeepAspectRatio)
 
     def _on_item_committed(self, _key, _box):
-        # Geometry is read from the scene when the current slide is stored.
+        # The current geometry is read from the scene when the slide is stored.
         pass
 
     def positions(self):
